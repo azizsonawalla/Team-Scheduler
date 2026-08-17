@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desk schedule</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Karla:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#EDF2F1; --card:#FFFFFF; --ink:#16302E; --muted:#5F7A76;
+  --line:#DCE6E3; --accent:#0F766E; --accent-soft:#E3F0EE; --warn:#B4531F;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:'Karla',ui-sans-serif,system-ui,-apple-system,sans-serif;
+  font-size:16px; line-height:1.5; -webkit-text-size-adjust:100%;
+}
+h1,h2,h3,.disp{font-family:'Bricolage Grotesque','Karla',sans-serif; font-weight:700; letter-spacing:-.01em; margin:0}
+.num{font-family:'IBM Plex Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums}
+.wrap{max-width:800px; margin:0 auto; padding:0 14px 60px}
+
+header.top{background:var(--card); border-bottom:1px solid var(--line); padding:20px 0 16px}
+header.top h1{font-size:1.55rem}
+.lede{margin-top:8px; color:var(--muted); font-size:.95rem}
+.headline{margin-top:12px; background:var(--accent-soft); border-radius:var(--radius); padding:12px 14px; font-size:.95rem}
+.headline b{font-weight:600}
+
+nav.tabs{position:sticky; top:0; z-index:5; background:var(--ground); border-bottom:1px solid var(--line);
+  display:flex; overflow-x:auto; scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{
+  flex:0 0 auto; border:none; background:none; color:var(--muted); cursor:pointer;
+  padding:13px 15px; font:inherit; font-size:.92rem; font-weight:500;
+  border-bottom:2px solid transparent;
+}
+nav.tabs button[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--accent); font-weight:600}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-top:14px}
+.card > h2{font-size:1.05rem; margin-bottom:2px}
+.sub{color:var(--muted); font-size:.87rem; margin:2px 0 12px}
+
+label.f{display:block; font-size:.83rem; color:var(--muted); margin-bottom:5px; font-weight:500}
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px;
+  background:#fff; color:var(--ink); font:inherit; font-size:.93rem;
+}
+textarea{font-family:'IBM Plex Mono',monospace; font-size:.8rem; line-height:1.7}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{
+  outline:2px solid var(--accent); outline-offset:1px}
+.grid3{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px}
+.check{display:flex; gap:9px; align-items:flex-start; font-size:.9rem; margin-top:9px}
+.check input{margin-top:3px; width:16px; height:16px; accent-color:var(--accent)}
+
+button.act{background:var(--accent); color:#fff; border:none; border-radius:8px; padding:10px 14px;
+  font:inherit; font-weight:600; font-size:.88rem; cursor:pointer}
+button.ghost{background:#fff; color:var(--ink); border:1px solid var(--line)}
+button.tiny{background:none;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font:inherit;font-size:.8rem;cursor:pointer;color:var(--muted)}
+
+.i{width:17px;height:17px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);
+  font-size:.68rem;font-weight:700;line-height:1;cursor:pointer;padding:0;flex:0 0 auto;font-family:'Karla',sans-serif}
+.i:hover{border-color:var(--accent);color:var(--accent)}
+.note{background:var(--accent-soft); border-radius:9px; padding:9px 11px; margin:7px 0 3px;
+  font-size:.85rem; color:#204F49}
+.note[hidden]{display:none}
+
+.people-row{display:grid; grid-template-columns:1.3fr 1fr auto auto; gap:7px; align-items:center; margin-bottom:7px}
+.people-row select{font-size:.85rem; padding:8px}
+.del{background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:4px 6px;line-height:1}
+
+.tag{display:inline-block; font-size:.72rem; font-weight:600; color:#fff; padding:2px 8px; border-radius:20px; white-space:nowrap}
+
+.day{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:13px 14px; margin-bottom:9px}
+.day-head{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap}
+.day-head .d{font-weight:700; font-family:'Bricolage Grotesque',sans-serif}
+.day-head .dt{color:var(--muted); font-size:.85rem}
+.day-head .cap{margin-left:auto; color:var(--muted); font-size:.8rem}
+.desks{display:flex; flex-wrap:wrap; gap:3px; margin:10px 0 9px}
+.desk{width:16px;height:19px;border-radius:4px}
+.desk.own{box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
+.desk.empty{background:none;border:1px dashed var(--line)}
+.plain{font-size:.9rem; margin-bottom:8px}
+.team-line{display:flex; gap:8px; align-items:flex-start; margin-top:5px; font-size:.9rem}
+.legend{color:var(--muted); font-size:.83rem; margin-top:10px}
+.month-h{font-family:'Bricolage Grotesque',sans-serif; font-weight:700; font-size:.9rem;
+  color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin:20px 0 9px}
+
+table.rep{width:100%; border-collapse:collapse; font-size:.9rem}
+table.rep th:nth-child(2){text-align:left}
+table.rep th{text-align:right; font-weight:600; font-size:.76rem; color:var(--muted); padding:0 0 8px; text-transform:uppercase; letter-spacing:.04em}
+table.rep th:first-child,table.rep td:first-child{text-align:left}
+table.rep td{padding:8px 0; border-top:1px solid var(--line); text-align:right}
+table.rep td.name{display:flex; gap:8px; align-items:center}
+tr.away td{color:var(--muted)}
+
+.stat{display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid var(--line); font-size:.9rem}
+.stat .lab{color:var(--muted); flex:1}
+.stat .val{font-weight:600}
+.big{font-family:'Bricolage Grotesque',sans-serif; font-size:2.6rem; font-weight:700; line-height:1.1}
+.matrix{width:100%; border-collapse:collapse; font-size:.85rem}
+.matrix th,.matrix td{padding:7px 8px; text-align:center; border:1px solid var(--line)}
+.matrix th:first-child,.matrix td:first-child{text-align:left; color:var(--muted); font-weight:500}
+.warn{color:var(--warn); font-size:.88rem; margin-top:9px}
+.stack{display:flex; gap:9px; flex-wrap:wrap; margin-top:12px}
+
+.page-break{break-before:page; page-break-before:always}
+@media print{
+  nav.tabs,.noprint{display:none!important}
+  body{background:#fff}
+  .day,.card{break-inside:avoid; border-color:#ccc}
+}
+@media (prefers-reduced-motion:no-preference){
+  .day,.card{animation:rise .25s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <h1>Desk schedule</h1>
+  <p class="lede">Who is in the office on which day, worked out fairly.</p>
+  <div class="headline" id="headline"></div>
+</div></header>
+
+<nav class="tabs" id="tabs"><div class="wrap" style="display:flex;padding:0"></div></nav>
+
+<main class="wrap" id="panel"></main>
+
+<script>
+"use strict";
+
+/* ============================ state ============================= */
+
+const PALETTE = ["#0F766E","#7C4A96","#B07A17","#3A6EA5","#A34A5E","#4C7A3E","#8A5A2B","#2E7D8C"];
+const DOW = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+const SEED = [
+  ["Person 1","Team 1","own"],["Person 2","Team 2","own"],["Person 3","Team 3","own"],
+  ["Person 4","Team 1","share"],["Person 5","Team 1","share"],["Person 6","Team 1","share"],
+  ["Person 7","Team 1","share"],["Person 8","Team 1","share"],["Person 9","Team 1","share"],
+  ["Person 10","Team 1","share"],["Person 11","Team 1","share"],["Person 12","Team 2","share"],
+  ["Person 13","Team 2","share"],["Person 14","Team 2","share"],["Person 15","Team 2","share"],
+  ["Person 16","Team 2","share"],["Person 17","Team 3","share"],["Person 18","Team 3","share"],
+  ["Person 19","Team 3","share"],["Person 20","Team 3","share"],["Person 21","Team 3","share"],
+  ["Person 22","Team 3","share"],["Person 23","Team 1","leave"],["Person 24","Team 2","leave"],
+  ["Person 25","Team 3","leave"]
+].map((r,i)=>({id:"p"+i, name:r[0], team:r[1], status:r[2]}));
+
+const S = {
+  desks: 18,
+  start: isoToday(),
+  months: 3,
+  civic: true,
+  truth: false,
+  roster: SEED.slice(),
+  tab: "setup",
+  pairA: "p3",
+  pairB: "p11",
+  showPaste: false,
+  nextId: SEED.length
+};
+
+/* ============================ dates ============================= */
+
+function iso(d){ const t=new Date(d.getTime()-d.getTimezoneOffset()*6e4); return t.toISOString().slice(0,10); }
+function isoToday(){ return iso(new Date()); }
+function parse(s){ const p=s.split("-").map(Number); return new Date(p[0],p[1]-1,p[2]); }
+function addDays(s,n){ const d=parse(s); d.setDate(d.getDate()+n); return iso(d); }
+function addMonths(s,n){ const d=parse(s); d.setMonth(d.getMonth()+n); return iso(d); }
+function pretty(s){ const d=parse(s); return d.getDate()+" "+d.toLocaleString("en",{month:"short"}); }
+function monthName(s){ return parse(s).toLocaleString("en",{month:"long",year:"numeric"}); }
+
+function easter(y){
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4;
+  const f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3);
+  const h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4;
+  const l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+  const mo=Math.floor((h+l-7*m+114)/31), da=((h+l-7*m+114)%31)+1;
+  return new Date(y,mo-1,da);
+}
+function nthMonday(y,mo,n){ const d=new Date(y,mo,1); d.setDate(1+((8-d.getDay())%7)+(n-1)*7); return d; }
+
+function holidays(year,opts){
+  const map={};
+  map[iso(nthMonday(year,1,3))]="Family Day";
+  map[iso(new Date(easter(year).getTime()-2*864e5))]="Good Friday";
+  const vic=new Date(year,4,24); vic.setDate(24-((vic.getDay()+6)%7));
+  map[iso(vic)]="Victoria Day";
+  map[iso(nthMonday(year,8,1))]="Labour Day";
+  map[iso(nthMonday(year,9,2))]="Thanksgiving";
+  if(opts.civic) map[iso(nthMonday(year,7,1))]="Civic Holiday";
+  const fixed=[[year+"-01-01","New Year's Day"],[year+"-07-01","Canada Day"]];
+  if(opts.truth) fixed.push([year+"-09-30","Truth and Reconciliation Day"]);
+  fixed.push([year+"-12-25","Christmas Day"],[year+"-12-26","Boxing Day"]);
+  fixed.forEach(function(f){
+    let d=f[0], moved=false;
+    while(parse(d).getDay()===0||parse(d).getDay()===6||map[d]){ d=addDays(d,1); moved=true; }
+    map[d]=f[1]+(moved?" (day off in lieu)":"");
+  });
+  return map;
+}
+
+function workdays(start,months,opts){
+  const end=addMonths(start,months), days=[], closed=[], hol={};
+  for(let y=parse(start).getFullYear(); y<=parse(end).getFullYear(); y++) Object.assign(hol,holidays(y,opts));
+  let cur=start;
+  while(cur<end){
+    const w=parse(cur).getDay();
+    if(w!==0&&w!==6){ if(hol[cur]) closed.push({day:cur,name:hol[cur]}); else days.push(cur); }
+    cur=addDays(cur,1);
+  }
+  return {days:days, closed:closed};
+}
+
+/* ========================== scheduling ========================== */
+
+function compute(){
+  const cal = workdays(S.start, S.months, {civic:S.civic, truth:S.truth});
+  const active = S.roster.filter(p=>p.status!=="leave");
+  const away   = S.roster.filter(p=>p.status==="leave");
+  const own    = active.filter(p=>p.status==="own");
+  const share  = active.filter(p=>p.status==="share");
+  const sharedDesks = Math.max(0, S.desks - own.length);
+
+  const teams=[]; S.roster.forEach(p=>{ if(teams.indexOf(p.team)<0) teams.push(p.team); });
+  const color={}; teams.forEach((t,i)=>color[t]=PALETTE[i%PALETTE.length]);
+
+  const led={}; share.forEach(p=>led[p.id]={got:0,due:0});
+  const bal=p=>led[p.id].got-led[p.id].due;
+  const rate = share.length ? Math.min(1, sharedDesks/share.length) : 0;
+
+  const sched=[];
+  cal.days.forEach(function(day){
+    let seats=sharedDesks;
+    const blocks = teams.map(function(t){
+      const m=share.filter(p=>p.team===t);
+      const avg=m.length? m.reduce((s,p)=>s+bal(p),0)/m.length : Infinity;
+      return {team:t, m:m, avg:avg};
+    }).filter(b=>b.m.length>0).sort((a,b)=>a.avg-b.avg||b.m.length-a.m.length);
+
+    const picked=[], whole=[];
+    blocks.forEach(function(b){
+      if(b.m.length<=seats){ b.m.forEach(p=>picked.push({p:p,how:"team"})); whole.push(b.team); seats-=b.m.length; }
+    });
+    if(seats>0){
+      const here=new Set(picked.map(x=>x.p.team));
+      const fill = share.filter(p=>!picked.some(x=>x.p.id===p.id))
+        .sort(function(a,b){
+          const d=bal(a)-bal(b); if(Math.abs(d)>0.005) return d;
+          const ta=here.has(a.team)?0:1, tb=here.has(b.team)?0:1;
+          return ta-tb || a.name.localeCompare(b.name);
+        }).slice(0,seats);
+      fill.forEach(p=>picked.push({p:p,how:"spare"}));
+      seats -= fill.length;
+    }
+    share.forEach(p=>led[p.id].due+=rate);
+    picked.forEach(x=>led[x.p.id].got+=1);
+
+    const inOffice = own.map(p=>({p:p,how:"own"})).concat(picked);
+    sched.push({
+      day:day, dow:parse(day).getDay(), inOffice:inOffice, whole:whole,
+      ids:new Set(inOffice.map(x=>x.p.id)),
+      free:Math.max(0,seats), used:own.length+picked.length
+    });
+  });
+
+  const N=cal.days.length;
+  const person = S.roster.map(function(p){
+    if(p.status==="leave") return Object.assign({},p,{office:null,home:null,pct:null});
+    const got = p.status==="own" ? N : led[p.id].got;
+    return Object.assign({},p,{office:got, home:N-got, pct:N?got/N*100:0});
+  }).sort(function(a,b){
+    const la=a.status==="leave"?1:0, lb=b.status==="leave"?1:0;
+    return la-lb || (a.office||0)-(b.office||0) || a.name.localeCompare(b.name);
+  });
+
+  const overlap=(x,y)=>sched.filter(d=>d.ids.has(x)&&d.ids.has(y)).length;
+
+  const teamRep = teams.map(function(t){
+    const m=active.filter(p=>p.team===t);
+    const out=away.filter(p=>p.team===t).length;
+    const days=m.map(x=>person.find(p=>p.id===x.id).office);
+    let ps=0,pc=0;
+    for(let i=0;i<m.length;i++) for(let j=i+1;j<m.length;j++){ ps+=overlap(m[i].id,m[j].id); pc++; }
+    const leads=m.filter(p=>p.status==="own");
+    let ls=0,lc=0;
+    leads.forEach(l=>m.filter(x=>x.id!==l.id).forEach(x=>{ ls+=overlap(l.id,x.id); lc++; }));
+    return {
+      team:t, size:m.length, away:out, color:color[t],
+      avg: days.length? days.reduce((a,b)=>a+b,0)/days.length : 0,
+      min: days.length?Math.min.apply(null,days):0, max: days.length?Math.max.apply(null,days):0,
+      full: m.length? sched.filter(d=>m.every(x=>d.ids.has(x.id))).length : 0,
+      any:  m.length? sched.filter(d=>m.some(x=>d.ids.has(x.id))).length : 0,
+      pair: pc?ps/pc:0, lead: lc?ls/lc:null
+    };
+  });
+
+  const cross = teams.map(a=>teams.map(function(b){
+    if(a===b) return null;
+    const A=active.filter(p=>p.team===a), B=active.filter(p=>p.team===b);
+    return sched.filter(d=>A.some(p=>d.ids.has(p.id))&&B.some(p=>d.ids.has(p.id))).length;
+  }));
+
+  const shareDays = person.filter(p=>p.status==="share").map(p=>p.office);
+
+  return {
+    sched:sched, closed:cal.closed, N:N, person:person, teamRep:teamRep, cross:cross,
+    teams:teams, color:color, sharedDesks:sharedDesks, ownCount:own.length,
+    shareCount:share.length, awayCount:away.length, overlap:overlap,
+    perWeek: share.length? 5*sharedDesks/share.length : 0,
+    lo: shareDays.length?Math.min.apply(null,shareDays):0,
+    hi: shareDays.length?Math.max.apply(null,shareDays):0,
+    tooBig: teams.filter(t=>share.filter(p=>p.team===t).length>sharedDesks)
+  };
+}
+
+/* ============================ render ============================ */
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+let R = compute();
+
+function info(id, text){
+  return '<button class="i" data-note="'+id+'" aria-label="What does this mean?">i</button>'+
+         '<div class="note" id="note-'+id+'" hidden>'+text+'</div>';
+}
+function statRow(label, value, id, text){
+  return '<div class="stat"><span class="lab">'+label+'</span>'+
+    (id?'<button class="i" data-note="'+id+'" aria-label="What does this mean?">i</button>':'')+
+    '<span class="val num">'+value+'</span></div>'+
+    (id?'<div class="note" id="note-'+id+'" hidden>'+text+'</div>':'');
+}
+
+function renderHeadline(){
+  const days = R.perWeek;
+  let msg;
+  if(R.shareCount===0) msg = "Add some people who share a desk to see a schedule.";
+  else msg = '<b>'+R.shareCount+' people share '+R.sharedDesks+' desks</b>, which works out to about <b>'+
+    days.toFixed(1)+' days each in the office per week</b>. '+R.ownCount+' keep their own desk and are in every day'+
+    (R.awayCount? ', and '+R.awayCount+' are on long leave.' : '.');
+  const problems=[];
+  if(R.ownCount>S.desks) problems.push("There are more people with their own desk than desks in the building.");
+  R.tooBig.forEach(t=>problems.push(t+" is bigger than the shared desk pool, so that team can never all be in on the same day."));
+  $("headline").innerHTML = msg + problems.map(p=>'<div class="warn">'+esc(p)+'</div>').join("");
+}
+
+const TABS=[["setup","Set up"],["schedule","Schedule"],["people","Who's in"],["teams","Teams"],["pairs","Two people"],["report","PDF report"]];
+
+function renderTabs(){
+  $("tabs").firstElementChild.innerHTML = TABS.map(t=>
+    '<button data-tab="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'">'+t[1]+'</button>').join("");
+}
+
+function renderSetup(){
+  const opts = [["share","Shares a desk"],["own","Has own desk"],["leave","On long leave"]];
+  const rows = S.roster.map(p=>
+    '<div class="people-row">'+
+      '<input type="text" data-f="name" data-id="'+p.id+'" value="'+esc(p.name)+'" aria-label="Name">'+
+      '<input type="text" data-f="team" data-id="'+p.id+'" value="'+esc(p.team)+'" aria-label="Team">'+
+      '<select data-f="status" data-id="'+p.id+'" aria-label="Desk status">'+
+        opts.map(o=>'<option value="'+o[0]+'"'+(p.status===o[0]?" selected":"")+'>'+o[1]+'</option>').join("")+
+      '</select>'+
+      '<button class="del" data-del="'+p.id+'" aria-label="Remove '+esc(p.name)+'">&times;</button>'+
+    '</div>').join("");
+
+  return '' +
+  '<div class="card"><h2>The office</h2>'+
+    '<p class="sub">How many desks there are and how far ahead to plan.</p>'+
+    '<div class="grid3">'+
+      '<div><label class="f">Desks in total</label><input type="number" min="1" id="f-desks" value="'+S.desks+'"></div>'+
+      '<div><label class="f">Schedule starts</label><input type="date" id="f-start" value="'+S.start+'"></div>'+
+      '<div><label class="f">Months to plan</label><input type="number" min="1" max="12" id="f-months" value="'+S.months+'"></div>'+
+    '</div>'+
+    '<div class="stat" style="border-top:none;padding-top:12px"><span class="lab">Desks left to share</span>'+
+      info("shared","Total desks minus the people who keep their own desk. Everyone else takes turns using these.")+
+      '<span class="val num">'+R.sharedDesks+'</span></div>'+
+  '</div>'+
+
+  '<div class="card"><h2>Days the office is closed</h2>'+
+    '<p class="sub">Ontario public holidays are skipped automatically. Weekends too.</p>'+
+    '<label class="check"><input type="checkbox" id="f-civic"'+(S.civic?" checked":"")+
+      '><span>Also close for the August Civic Holiday <em style="color:var(--muted)">(common, but not a legal holiday in Ontario)</em></span></label>'+
+    '<label class="check"><input type="checkbox" id="f-truth"'+(S.truth?" checked":"")+
+      '><span>Also close for Truth and Reconciliation Day, 30 September</span></label>'+
+    (R.closed.length? '<div class="note" style="display:block;margin-top:12px"><b>Closed in this period:</b><br>'+
+      R.closed.map(h=>esc(h.name)+" &mdash; "+DOW[parse(h.day).getDay()].slice(0,3)+" "+pretty(h.day)).join("<br>")+'</div>' : "")+
+  '</div>'+
+
+  '<div class="card"><h2>Your people</h2>'+
+    '<p class="sub">One line each. Type any team name you like &mdash; teams are created as you go.</p>'+
+    rows+
+    '<div class="stack">'+
+      '<button class="act ghost" id="add-person">+ Add a person</button>'+
+      '<button class="tiny" id="toggle-paste">'+(S.showPaste?"Hide the paste box":"Paste a list instead")+'</button>'+
+    '</div>'+
+    (S.showPaste?
+      '<div style="margin-top:12px"><label class="f">One person per line: name, team, and optionally &ldquo;own desk&rdquo; or &ldquo;leave&rdquo;</label>'+
+      '<textarea id="paste" rows="8" spellcheck="false">'+
+        esc(S.roster.map(p=>p.name+", "+p.team+(p.status==="own"?", own desk":p.status==="leave"?", leave":"")).join("\n"))+
+      '</textarea>'+
+      '<div class="stack"><button class="act" id="apply-paste">Use this list</button></div></div>' : "")+
+  '</div>';
+}
+
+function renderSchedule(){
+  if(!R.sched.length) return '<div class="card"><h2>Nothing to show</h2><p class="sub">Check the dates on the Set up tab.</p></div>';
+  let html='<div class="card noprint"><h2>How to read this</h2>'+
+    '<p class="sub" style="margin-bottom:0">Each day shows the people in the office and a coloured block for every desk in use. '+
+    'A hollow block is a desk nobody needed that day. Anyone with their own desk is in every single day.</p>'+
+    '<div class="stack"><button class="act ghost" id="print">Print or save as PDF</button></div></div>';
+  let month="";
+  R.sched.forEach(function(d){
+    const m=monthName(d.day);
+    if(m!==month){ month=m; html+='<div class="month-h">'+esc(m)+'</div>'; }
+    const g={}; d.inOffice.forEach(x=>{ (g[x.p.team]=g[x.p.team]||[]).push(x); });
+    const wholeTxt = d.whole.length
+      ? "Everyone from "+d.whole.map(esc).join(" and ")+" is in"+(d.free>0?", with "+d.free+" desk"+(d.free>1?"s":"")+" spare.":".")
+      : "A mixed day &mdash; no team is in as a whole.";
+    html+='<div class="day"><div class="day-head">'+
+      '<span class="d">'+DOW[d.dow]+'</span><span class="dt">'+pretty(d.day)+'</span>'+
+      '<span class="cap">'+d.used+' of '+S.desks+' desks</span></div>'+
+      '<div class="desks">'+
+        d.inOffice.map(x=>'<span class="desk'+(x.how==="own"?" own":"")+'" style="background:'+R.color[x.p.team]+
+          '" title="'+esc(x.p.name)+'"></span>').join("")+
+        Array(d.free+1).join('<span class="desk empty"></span>')+
+      '</div>'+
+      '<div class="plain">'+wholeTxt+'</div>'+
+      Object.keys(g).map(t=>'<div class="team-line"><span class="tag" style="background:'+R.color[t]+'">'+esc(t)+'</span>'+
+        '<span>'+g[t].map(x=>esc(x.p.name)+(x.how==="own"?" \u2022":"")).join(", ")+'</span></div>').join("")+
+      '</div>';
+  });
+  html+='<p class="legend">\u2022 marks someone with their own permanent desk.</p>';
+  return html;
+}
+
+function renderPeople(){
+  return '<div class="card"><h2>Days in the office</h2>'+
+    '<p class="sub">Across '+R.N+' working days in this period.</p>'+
+    '<div class="stat" style="border-top:none"><span class="lab">Fairness gap</span>'+
+      info("gap","The difference between the person with the most office days and the person with the fewest, among those sharing desks. A gap of one day is normal &mdash; desks rarely divide evenly between people, so the extra day rotates.")+
+      '<span class="val num">'+(R.hi-R.lo)+' day'+((R.hi-R.lo)===1?"":"s")+'</span></div>'+
+    '<table class="rep"><thead><tr><th>Name</th><th>In office</th><th>At home</th><th>Share</th></tr></thead><tbody>'+
+    R.person.map(function(p){
+      if(p.status==="leave") return '<tr class="away"><td class="name"><span class="tag" style="background:'+R.color[p.team]+
+        '">'+esc(p.team)+'</span>'+esc(p.name)+'</td><td colspan="3">On long leave</td></tr>';
+      return '<tr><td class="name"><span class="tag" style="background:'+R.color[p.team]+'">'+esc(p.team)+'</span>'+
+        esc(p.name)+(p.status==="own"?" \u2022":"")+'</td><td class="num">'+p.office+'</td>'+
+        '<td class="num" style="color:var(--muted)">'+p.home+'</td><td class="num">'+Math.round(p.pct)+'%</td></tr>';
+    }).join("")+
+    '</tbody></table><p class="legend">\u2022 marks someone with their own permanent desk, so they are in every day.</p></div>';
+}
+
+function renderTeams(){
+  let html = R.teamRep.map(function(t){
+    return '<div class="card"><h2><span class="tag" style="background:'+t.color+'">'+esc(t.team)+'</span></h2>'+
+      '<p class="sub">'+t.size+' people'+(t.away?", plus "+t.away+" on long leave":"")+'</p>'+
+      statRow("Office days per person", t.avg.toFixed(1)+" avg ("+t.min+"\u2013"+t.max+")", "avg-"+esc(t.team),
+        "Average number of days each member of this team is in the office, with the lowest and highest in brackets. Anyone with their own desk is in every day, so they pull this number up.")+
+      statRow("Whole team in together", t.full+" days", "full-"+esc(t.team),
+        "Days when every single member of this team was in the office at the same time. Good for team meetings.")+
+      statRow("Someone from the team in", t.any+" days", "any-"+esc(t.team),
+        "Days when at least one member was in the office. Useful if you need a team presence most days.")+
+      statRow("Any two teammates together", t.pair.toFixed(1)+" days", "pair-"+esc(t.team),
+        "Pick any two people from this team at random: on average they share this many office days.")+
+      (t.lead!==null? statRow("Face time with the desk holder", t.lead.toFixed(1)+" days", "lead-"+esc(t.team),
+        "Average days each member spends in the office alongside the person on this team who has a permanent desk \u2014 usually the lead.") : "")+
+      '</div>';
+  }).join("");
+
+  html += '<div class="card"><h2>Teams overlapping</h2>'+
+    '<p class="sub">Days when both teams had at least one person in the office.</p>'+
+    '<div style="overflow-x:auto"><table class="matrix"><thead><tr><th></th>'+
+    R.teams.map(t=>'<th>'+esc(t)+'</th>').join("")+'</tr></thead><tbody>'+
+    R.teams.map((a,i)=>'<tr><td>'+esc(a)+'</td>'+R.cross[i].map(v=>'<td>'+(v===null?"&mdash;":v)+'</td>').join("")+'</tr>').join("")+
+    '</tbody></table></div></div>';
+  return html;
+}
+
+function renderPairs(){
+  const a=S.roster.find(p=>p.id===S.pairA), b=S.roster.find(p=>p.id===S.pairB);
+  const sel = (val,id) => '<select id="'+id+'">'+S.roster.map(p=>
+    '<option value="'+p.id+'"'+(p.id===val?" selected":"")+'>'+esc(p.name)+" \u2014 "+esc(p.team)+'</option>').join("")+'</select>';
+  let body;
+  if(!a||!b||a.id===b.id) body='<p class="sub">Pick two different people.</p>';
+  else {
+    const days=R.sched.filter(d=>d.ids.has(a.id)&&d.ids.has(b.id));
+    body='<div style="text-align:center;padding:14px 0">'+
+      '<div class="big">'+days.length+'</div>'+
+      '<div class="sub" style="margin:6px 0 0">days in the office together, out of '+R.N+
+      ' working days ('+(R.N?Math.round(days.length/R.N*100):0)+'%)</div></div>'+
+      '<div class="note" style="display:block">'+
+        (days.length? days.map(d=>DOW[d.dow].slice(0,3)+" "+pretty(d.day)).join(" &nbsp;\u00b7&nbsp; ")
+                    : esc(a.name)+" and "+esc(b.name)+" never overlap in this period.")+
+      '</div>';
+  }
+  return '<div class="card"><h2>Time together</h2>'+
+    '<p class="sub">Choose two people to see the days they are both in the office.</p>'+
+    '<div style="display:grid;gap:9px">'+sel(S.pairA,"f-pa")+sel(S.pairB,"f-pb")+'</div>'+body+'</div>';
+}
+
+function renderReport(){
+  const from=pretty(S.start)+" "+parse(S.start).getFullYear(), to=pretty(addDays(addMonths(S.start,S.months),-1));
+  const grid = R.person.filter(p=>p.status!=="leave");
+  let rows="", month="";
+  R.sched.forEach(function(d){
+    const m=monthName(d.day);
+    if(m!==month){ month=m; rows+='<tr><td colspan="3" style="background:var(--accent-soft);font-weight:600">'+esc(m)+'</td></tr>'; }
+    const g={}; d.inOffice.forEach(x=>{ (g[x.p.team]=g[x.p.team]||[]).push(x.p.name); });
+    rows+='<tr><td style="white-space:nowrap">'+DOW[d.dow].slice(0,3)+" "+pretty(d.day)+'</td>'+
+      '<td>'+(d.whole.length? d.whole.map(esc).join(" + ") : "mixed")+'</td>'+
+      '<td style="font-size:.82rem">'+Object.keys(g).map(t=>esc(t)+": "+g[t].map(esc).join(", ")).join(" &nbsp;|&nbsp; ")+'</td></tr>';
+  });
+
+  return '<div class="card noprint"><h2>Share this without sharing the app</h2>'+
+    '<p class="sub">This tab is a printable report. Use the button below, then choose <b>Save as PDF</b> as the destination. '+
+    'The result is a plain document anyone can open or pin to a wall.</p>'+
+    '<div class="stack"><button class="act" id="print">Save as PDF</button></div></div>'+
+
+    '<div class="card"><h2>Office desk schedule</h2>'+
+    '<p class="sub">'+esc(from)+" to "+esc(to)+" &mdash; "+R.N+' working days</p>'+
+    '<p>'+R.shareCount+' people share '+R.sharedDesks+' desks, which works out to about <b>'+R.perWeek.toFixed(1)+
+      ' days each in the office per week</b>. '+R.ownCount+' people keep a permanent desk and are in every day'+
+      (R.awayCount? ', and '+R.awayCount+' are on long leave.':'.')+'</p>'+
+    '<p style="margin-bottom:0">Whole teams are brought in together wherever they fit, and any desk left over goes to '+
+      'whoever has had the fewest office days so far. Weekends and Ontario public holidays are skipped.</p></div>'+
+
+    '<div class="card"><h2>Days in the office, per person</h2>'+
+    '<p class="sub">Out of '+R.N+' working days. The gap between the busiest and quietest sharer is '+(R.hi-R.lo)+' day'+((R.hi-R.lo)===1?"":"s")+'.</p>'+
+    '<table class="rep"><thead><tr><th>Name</th><th>Team</th><th>In office</th><th>At home</th><th>Share</th></tr></thead><tbody>'+
+    grid.map(p=>'<tr><td>'+esc(p.name)+(p.status==="own"?" \u2022":"")+'</td><td style="text-align:left">'+esc(p.team)+'</td>'+
+      '<td class="num">'+p.office+'</td><td class="num">'+p.home+'</td><td class="num">'+Math.round(p.pct)+'%</td></tr>').join("")+
+    R.person.filter(p=>p.status==="leave").map(p=>'<tr class="away"><td>'+esc(p.name)+'</td><td style="text-align:left">'+
+      esc(p.team)+'</td><td colspan="3">On long leave</td></tr>').join("")+
+    '</tbody></table><p class="legend">\u2022 permanent desk</p></div>'+
+
+    '<div class="card"><h2>How the teams do</h2><table class="rep"><thead><tr><th>Team</th><th>People</th>'+
+    '<th>Avg days in</th><th>All in together</th><th>Two teammates</th></tr></thead><tbody>'+
+    R.teamRep.map(t=>'<tr><td>'+esc(t.team)+'</td><td class="num">'+t.size+'</td><td class="num">'+t.avg.toFixed(1)+
+      '</td><td class="num">'+t.full+'</td><td class="num">'+t.pair.toFixed(1)+'</td></tr>').join("")+
+    '</tbody></table><p class="legend">&ldquo;All in together&rdquo; counts days every member of the team was in at once. '+
+    '&ldquo;Two teammates&rdquo; is how many days any two people from the team share on average.</p></div>'+
+
+    '<div class="card page-break"><h2>The schedule, day by day</h2>'+
+    '<table class="rep"><thead><tr><th>Date</th><th>Whole teams in</th><th>Everyone in the office</th></tr></thead>'+
+    '<tbody>'+rows+'</tbody></table></div>';
+}
+
+function render(){
+  R = compute();
+  renderHeadline();
+  renderTabs();
+  const map={setup:renderSetup, schedule:renderSchedule, people:renderPeople, teams:renderTeams, pairs:renderPairs, report:renderReport};
+  $("panel").innerHTML = map[S.tab]();
+}
+
+/* ============================ events ============================ */
+
+document.addEventListener("click", function(e){
+  const t=e.target;
+  if(t.dataset && t.dataset.note){ const n=$("note-"+t.dataset.note); if(n) n.hidden=!n.hidden; return; }
+  if(t.dataset && t.dataset.tab){ S.tab=t.dataset.tab; render(); window.scrollTo(0,0); return; }
+  if(t.dataset && t.dataset.del){ S.roster=S.roster.filter(p=>p.id!==t.dataset.del); render(); return; }
+  if(t.id==="add-person"){ S.roster.push({id:"p"+(S.nextId++), name:"New person", team:S.roster.length?S.roster[0].team:"Team", status:"share"}); render(); return; }
+  if(t.id==="toggle-paste"){ S.showPaste=!S.showPaste; render(); return; }
+  if(t.id==="print"){ window.print(); return; }
+  if(t.id==="apply-paste"){
+    const lines=$("paste").value.split("\n").map(s=>s.trim()).filter(Boolean);
+    S.roster = lines.map(function(line,i){
+      const p=line.split(/[,;\t]/).map(s=>s.trim());
+      const flag=(p.slice(2).join(" ")||"").toLowerCase();
+      return {id:"p"+i, name:p[0]||("Person "+(i+1)), team:p[1]||"Unassigned",
+        status: /leave|absent|loa|away/.test(flag) ? "leave"
+              : /own|perm|fixed|yes/.test(flag) ? "own" : "share"};
+    });
+    S.nextId=S.roster.length; S.showPaste=false; render(); return;
+  }
+});
+
+document.addEventListener("change", function(e){
+  const t=e.target;
+  if(t.dataset && t.dataset.f && t.dataset.f==="status"){
+    const p=S.roster.find(x=>x.id===t.dataset.id); if(p){ p.status=t.value; render(); }
+    return;
+  }
+  if(t.id==="f-civic"){ S.civic=t.checked; render(); return; }
+  if(t.id==="f-truth"){ S.truth=t.checked; render(); return; }
+  if(t.id==="f-start"){ S.start=t.value||S.start; render(); return; }
+  if(t.id==="f-pa"){ S.pairA=t.value; render(); return; }
+  if(t.id==="f-pb"){ S.pairB=t.value; render(); return; }
+});
+
+/* text typing: update quietly so the cursor is never stolen */
+document.addEventListener("input", function(e){
+  const t=e.target;
+  if(t.dataset && (t.dataset.f==="name"||t.dataset.f==="team")){
+    const p=S.roster.find(x=>x.id===t.dataset.id);
+    if(p){ p[t.dataset.f]=t.value; R=compute(); renderHeadline(); }
+    return;
+  }
+  if(t.id==="f-desks"){ S.desks=Math.max(1,parseInt(t.value,10)||1); R=compute(); renderHeadline(); return; }
+  if(t.id==="f-months"){ S.months=Math.min(12,Math.max(1,parseInt(t.value,10)||1)); R=compute(); renderHeadline(); return; }
+});
+
+render();
+</script>
+</body>
+</html>
